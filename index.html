@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线HTML代码运行器_創立工作室</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.25s ease;
+        }
+        body {
+            background-color: #e8ebf2;
+            padding: 15px;
+            font-family: 'Microsoft JhengHei', sans-serif;
+        }
+        /* ===== 顶部LOGO 样式（完整整合你的LOGO代码，适配顶部布局）===== */
+        .top-logo {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px 0;
+        }
+        .logo-container {
+            position: relative;
+            width: 380px; /* 原logo宽度像素 */
+            height: 150px; /* 原logo高度像素 */
+        }
+        /* 左侧几何图形 */
+        .logo-shape {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 80px;
+            height: 110px;
+        }
+        .shape-rect {
+            position: absolute;
+            width: 40px;
+            height: 110px;
+            background: #FFB100; /* 主黄色 */
+        }
+        .shape-angle {
+            position: absolute;
+            top: 0;
+            left: 40px;
+            width: 40px;
+            height: 80px;
+            background: #FFB100;
+            clip-path: polygon(0 0, 100% 0, 0 100%); /* 三角形切角 */
+        }
+        .shape-curve {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 120px;
+            height: 10px;
+            background: #FFB100;
+            border-radius: 0 0 50px 0; /* 底部弧形 */
+        }
+        /* 文字区域 */
+        .logo-text {
+            position: absolute;
+            top: 30px;
+            left: 90px;
+            font-family: "微软雅黑", sans-serif;
+        }
+        .text-pinyin {
+            font-size: 14px;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        .pinyin-chuanli {
+            color: #333; /* 黑色拼音 */
+        }
+        .pinyin-gongzuoshi {
+            color: #FFB100; /* 黄色拼音 */
+        }
+        .text-chinese {
+            font-size: 36px;
+            font-weight: bold;
+            color: #333; /* 黑色中文 */
+            letter-spacing: 2px;
+        }
+        /* ===== 原有页面样式 ===== */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            gap: 20px;
+            height: calc(100vh - 210px); /* 减去logo高度+边距，避免滚动 */
+        }
+        .editor-box {
+            flex: 3;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .preview-box {
+            flex: 7;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .title {
+            padding: 14px 20px;
+            background: linear-gradient(90deg, #16325c, #254b87);
+            color: #fff;
+            font-size: 17px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .func-btn {
+            padding: 7px 14px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            cursor: pointer;
+            margin-left: 10px;
+            white-space: nowrap;
+            transform: scale(1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .func-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        }
+        .copy-btn {
+            background: linear-gradient(90deg, #2196f3, #1976d2);
+        }
+        .clear-btn {
+            background: linear-gradient(90deg, #f44336, #d32f2f);
+        }
+        #codeEditor {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 20px;
+            font-size: 15px;
+            resize: none;
+            background: #f8f9fa;
+            line-height: 1.8;
+            font-family: 'Courier New', Courier, monospace;
+            color: #2d3748;
+            tab-size: 4;
+            white-space: pre;
+            overflow: auto;
+            border-top: 1px solid #e2e8f0;
+        }
+        #codeEditor:focus {
+            background: #ffffff;
+            box-shadow: inset 0 0 0 1px #e2e8f0;
+        }
+        #previewFrame {
+            flex: 1;
+            border: none;
+            width: 100%;
+            height: 100%;
+            border-top: 1px solid #e2e8f0;
+        }
+        .run-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 14px 28px;
+            background: linear-gradient(90deg, #38b2ac, #26a69a);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(56,178,172,0.3);
+            transform: scale(1);
+        }
+        .run-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 5px 16px rgba(56,178,172,0.4);
+        }
+        .toast {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            background: rgba(0,0,0,0.75);
+            color: #fff;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .toast.show {
+            opacity: 1;
+        }
+        @media (max-width: 768px) {
+            .logo-container {
+                transform: scale(0.8); /* 移动端缩小logo，适配屏幕 */
+            }
+            .container {
+                flex-direction: column;
+                height: auto;
+            }
+            .editor-box, .preview-box {
+                height: 400px;
+                margin-bottom: 20px;
+                flex: none;
+            }
+            .title {
+                font-size: 15px;
+            }
+            .func-btn {
+                padding: 5px 10px;
+                font-size: 12px;
+            }
+            .run-btn {
+                padding: 12px 24px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== 最顶部 LOGO 区域（完整嵌入你的LOGO代码）===== -->
+    <div class="top-logo">
+        <div class="logo-container">
+            <!-- 左侧几何图形 -->
+            <div class="logo-shape">
+                <div class="shape-rect"></div>
+                <div class="shape-angle"></div>
+                <div class="shape-curve"></div>
+            </div>
+            <!-- 右侧文字 -->
+            <div class="logo-text">
+                <div class="text-pinyin">
+                    <span class="pinyin-chuanli">CHUANGLI</span>
+                    <span class="pinyin-gongzuoshi">GONGZUOSHI</span>
+                </div>
+                <div class="text-chinese">创立工作室</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 原有编辑区+预览区 ===== -->
+    <div class="container">
+        <div class="editor-box">
+            <div class="title">
+                HTML代码编辑区
+                <div>
+                    <button class="func-btn copy-btn" onclick="copyCode()">复制代码</button>
+                    <button class="func-btn clear-btn" onclick="clearCode()">清空代码</button>
+                </div>
+            </div>
+            <textarea id="codeEditor" placeholder="请输入HTML代码（可包含CSS和JS）...">
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: sans-serif;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 { color: #333; margin-bottom: 10px; }
+        p { color: #666; font-size: 18px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Hello World</h1>
+        <p>網站製作by梁喆_創立工作室</p>
+    </div>
+</body>
+</html>
+            </textarea>
+        </div>
+        <div class="preview-box">
+            <div class="title">实时预览区</div>
+            <iframe id="previewFrame"></iframe>
+        </div>
+    </div>
+    <button class="run-btn" onclick="runCode()">运行代码</button>
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const codeEditor = document.getElementById('codeEditor');
+        const previewFrame = document.getElementById('previewFrame');
+        const toast = document.getElementById('toast');
+
+        function runCode() {
+            const code = codeEditor.value;
+            previewFrame.contentDocument.open();
+            previewFrame.contentDocument.write(code);
+            previewFrame.contentDocument.close();
+        }
+
+        function copyCode() {
+            const code = codeEditor.value;
+            if (!code) {
+                showToast('无代码可复制');
+                return;
+            }
+
+            try {
+                navigator.clipboard.writeText(code).then(() => {
+                    showToast('代码已复制到剪贴板');
+                }).catch(() => {
+                    fallbackCopy(code);
+                });
+            } catch (err) {
+                fallbackCopy(code);
+            }
+        }
+
+        function fallbackCopy(code) {
+            codeEditor.select();
+            codeEditor.setSelectionRange(0, code.length);
+            const success = document.execCommand('copy');
+            success ? showToast('代码已复制（备用方案）') : showToast('复制失败，请手动选中复制');
+            codeEditor.blur();
+        }
+
+        function clearCode() {
+            codeEditor.value = '';
+            showToast('代码已清空');
+            previewFrame.contentDocument.open();
+            previewFrame.contentDocument.write('');
+            previewFrame.contentDocument.close();
+        }
+
+        function showToast(text) {
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        window.onload = runCode;
+        codeEditor.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                runCode();
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
